@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Multi-Tenant</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Choices.js CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #1e40af;
+            --secondary-blue: #3b82f6;
+            --light-blue: #dbeafe;
+            --accent-blue: #1e3a8a;
+            --surface: #ffffff;
+            --background: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+/* Alerte d'expiration */
+       
+/* ===== COUNTDOWN TIMER BAR STYLES ===== */
+/* ===== COUNTDOWN TIMER BAR STYLES (Above Navigation) ===== */
+.countdown-timer-bar {
+    background: linear-gradient(135deg, #fef2f2, #fecaca);
+    border-bottom: 2px solid #f87171;
+    padding: 0.75rem 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1070;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.countdown-timer-bar.critical {
+    animation: criticalPulse 1.5s ease-in-out infinite;
+    background: linear-gradient(135deg, #fee2e2, #fca5a5);
+    border-bottom-color: #dc2626;
+}
+
+.countdown-timer-bar.expired {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    color: white;
+    border-bottom-color: #b91c1c;
+}
+
+.countdown-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.countdown-icon {
+    font-size: 1.5rem;
+    color: #dc2626;
+    animation: bounce 2s infinite;
+}
+
+.countdown-timer-bar.expired .countdown-icon {
+    color: #fecaca;
+}
+
+.countdown-message {
+    font-weight: 600;
+    color: #991b1b;
+    font-size: 0.9rem;
+}
+
+.countdown-timer-bar.expired .countdown-message {
+    color: #fecaca;
+}
+
+.countdown-items {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.countdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    min-width: 60px;
+    backdrop-filter: blur(5px);
+}
+
+.countdown-timer-bar.expired .countdown-item {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.countdown-number {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #7f1d1d;
+    line-height: 1;
+}
+
+.countdown-timer-bar.expired .countdown-number {
+    color: white;
+}
+
+.countdown-label {
+    font-size: 0.65rem;
+    color: #991b1b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+    font-weight: 500;
+}
+
+.countdown-timer-bar.expired .countdown-label {
+    color: #fecaca;
+}
+
+.countdown-close {
+    background: none;
+    border: none;
+    color: #991b1b;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    margin-left: auto;
+}
+
+.countdown-close:hover {
+    background: rgba(220, 38, 38, 0.1);
+    transform: rotate(90deg);
+}
+
+.countdown-timer-bar.expired .countdown-close {
+    color: #fecaca;
+}
+
+.countdown-timer-bar.expired .countdown-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Animations - GARDER ces animations existantes mais ajouter */
+@keyframes criticalPulse {
+    0%, 100% { 
+        box-shadow: 0 2px 10px rgba(220, 38, 38, 0.2);
+        transform: scale(1);
+    }
+    50% { 
+        box-shadow: 0 2px 20px rgba(220, 38, 38, 0.4);
+        transform: scale(1.002);
+    }
+}
+/* Nouvelles animations */
+@keyframes alertPulse {
+    0%, 100% { 
+        box-shadow: var(--shadow-lg), 0 0 0 0 rgba(220, 38, 38, 0.3);
+    }
+    50% { 
+        box-shadow: var(--shadow-lg), 0 0 0 10px rgba(220, 38, 38, 0);
+    }
+}
+
+@keyframes criticalPulse {
+    0%, 100% { 
+        box-shadow: var(--shadow-lg), 0 0 0 0 rgba(220, 38, 38, 0.5);
+        transform: scale(1);
+    }
+    50% { 
+        box-shadow: var(--shadow-lg), 0 0 0 15px rgba(220, 38, 38, 0);
+        transform: scale(1.02);
+    }
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-20px); }
+    100% { transform: translateX(100px); }
+}
+
+        /* Toast Styles */
+        .toast {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            min-width: 320px;
+        }
+
+        .success-toast {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            border-left: 4px solid #10b981;
+        }
+
+        .error-toast {
+            background: linear-gradient(135deg, #fef2f2, #fecaca);
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast-header {
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 0.75rem 1rem;
+        }
+
+        .toast-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .toast-icon.success {
+            background: #10b981;
+            color: white;
+        }
+
+        .toast-icon.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .toast-body {
+            padding: 1rem;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .success-toast .toast-body {
+            color: #065f46;
+        }
+
+        .error-toast .toast-body {
+            color: #7f1d1d;
+        }
+
+        /* Animation pour l'alerte d'expiration */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive pour alerte d'expiration */
+        @media (max-width: 768px) {
+            .expiration-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .expiration-action {
+                margin-left: 0;
+            }
+
+            .toast {
+                min-width: 280px;
+            }
+        }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--background);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: 60px; /* AJOUTER cette ligne */
+}
+        /* Navigation */
+
+
+.navbar {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)) !important;
+    box-shadow: var(--shadow-lg);
+    padding: 1rem 0;
+    border: none;
+    position: fixed; /* AJOUTER */
+    top: 60px;       /* AJOUTER */
+    left: 0;         /* AJOUTER */
+    right: 0;        /* AJOUTER */
+    z-index: 1050;   /* AJOUTER */
+}
+
+            letter-spacing: -0.025em;
+         }
+
+        .navbar-brand:hover {
+            color: var(--light-blue) !important;
+            transform: translateX(2px);
+            transition: all 0.2s ease;
+        }
+
+        /* Header Section */
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" fill="rgba(255,255,255,0.03)"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="20" fill="url(%23grid)"/></svg>') repeat;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-section h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .header-section .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        /* Button Styles */
+        .btn-primary-custom {
+            background: var(--secondary-blue);
+            color: white;
+            border: 2px solid transparent;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-outline-custom {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline-custom:hover {
+            background: white;
+            color: var(--primary-blue);
+            border-color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-access {
+            background: var(--secondary-blue);
+            color: white !important;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-access:hover {
+            background: var(--primary-blue);
+            color: white !important;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Card Containers */
+        .card-container {
+            background: var(--surface);
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            transition: all 0.2s ease;
+        }
+
+        .card-container:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Table Styles */
+        .table {
+            margin: 0;
+        }
+
+        .table thead th {
+            background: var(--background);
+            border-bottom: 2px solid var(--border);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem;
+            border-top: none;
+        }
+
+        .table tbody td {
+            padding: 1.25rem 1.5rem;
+            vertical-align: middle;
+            border-color: var(--border);
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #fafbfc;
+        }
+
+        /* Content Styles */
+        .project-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .git-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .git-link:hover {
+            color: var(--secondary-blue);
+        }
+
+        .date-badge {
+            background: var(--light-blue);
+            color: var(--primary-blue);
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 0.75rem;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #166534;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fef2f2, #fecaca);
+            color: #dc2626;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            color: var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h5 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.125rem;
+            color: var(--text-primary);
+        }
+
+        /* Offcanvas Styles - Largeur de 45% de la page */
+        .offcanvas {
+            width: 45vw !important;
+            max-width: none !important;
+            border: none;
+            box-shadow: -15px 0 35px -5px rgba(0, 0, 0, 0.15);
+            border-left: 1px solid var(--border);
+        }
+
+        /* Responsive pour drawer */
+        @media (max-width: 1200px) {
+            .offcanvas {
+                width: 55vw !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .offcanvas {
+                width: 85vw !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .offcanvas {
+                width: 95vw !important;
+            }
+        }
+
+        .offcanvas-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 1.75rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .offcanvas-header h5 {
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.125rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .offcanvas-header .btn-close {
+            filter: invert(1) brightness(1.5);
+            opacity: 0.9;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .offcanvas-header .btn-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+
+        .offcanvas-body {
+            padding: 2rem;
+            padding-bottom: 120px;
+            overflow: hidden;
+            height: calc(100vh - 160px);
+        }
+
+        /* Footer fixé en bas du drawer */
+        .offcanvas-footer {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 45vw;
+            background: linear-gradient(to top, white 0%, white 90%, rgba(255, 255, 255, 0.95) 100%);
+            border-top: 1px solid var(--border);
+            padding: 0.5rem 2.5rem;
+            z-index: 1060;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Responsive pour footer */
+        @media (max-width: 1200px) {
+            .offcanvas-footer {
+                width: 55vw;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .offcanvas-footer {
+                width: 85vw;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .offcanvas-footer {
+                width: 95vw;
+            }
+        }
+
+        /* Form Styles */
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-select {
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.875rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            background-color: white;
+        }
+
+        .form-select:focus {
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, var(--light-blue), #bfdbfe);
+            border: 1px solid #93c5fd;
+            color: var(--primary-blue);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .info-box i {
+            font-size: 1.125rem;
+            margin-top: 0.125rem;
+            flex-shrink: 0;
+        }
+
+        .project-details {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .project-details h6 {
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .detail-item {
+            padding: 0.875rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .detail-icon {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            margin-top: 0.125rem;
+            flex-shrink: 0;
+        }
+
+        .detail-content strong {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.375rem;
+        }
+
+        .detail-content span {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Choices.js Custom Styles */
+        .choices__inner {
+            border: 2px solid var(--border) !important;
+            border-radius: 0.75rem !important;
+            padding: 0.875rem 1rem !important;
+            background: white !important;
+            font-size: 0.9rem !important;
+            transition: all 0.2s ease !important;
+            min-height: 50px !important;
+        }
+
+        .choices[data-type*="select-one"].is-focused .choices__inner {
+            border-color: var(--secondary-blue) !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+
+        .choices__list--dropdown {
+            border: 2px solid var(--secondary-blue) !important;
+            border-radius: 0.5rem !important;
+            box-shadow: var(--shadow-lg) !important;
+        }
+
+        /* Footer principal du site */
+        .site-footer {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            margin-top: auto;
+            text-align: center;
+        }
+
+        .site-footer .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .site-footer .footer-logo {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .site-footer .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-section {
+                padding: 2rem 0;
+                text-align: center;
+            }
+
+            .header-section h1 {
+                font-size: 1.75rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .table thead {
+                display: none;
+            }
+
+            .table tbody td {
+                display: block;
+                text-align: left;
+                padding: 0.75rem 1rem;
+                border: none;
+                border-bottom: 1px solid var(--border);
+                position: relative;
+                padding-left: 8rem;
+            }
+
+            .table tbody td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 1rem;
+                top: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+                width: 6rem;
+            }
+
+            .table tbody tr {
+                display: block;
+                margin-bottom: 1rem;
+                background: white;
+                border-radius: 0.5rem;
+                box-shadow: var(--shadow);
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .project-details.animate-in {
+            animation: slideInRight 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    @if(isset($subdomain))
+    <div class="header-section">
+        <div class="container">
+            <div class="header-content">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1>
+                            <i class="bi bi-speedometer2 me-3"></i>
+                            Dashboard du <strong>{{ $subdomain }}</strong>
+                        </h1>
+                        <p class="subtitle mb-0">Gérez vos projets en toute simplicité</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <form action="{{ route('dashboard.logout') }}" method="POST" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn-outline-custom">
+                                <i class="bi bi-box-arrow-right"></i>
+                                Déconnexion
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Main Content -->
+    <main class="container my-5 flex-grow-1">
+
+        <!-- Alerte d'expiration d'abonnement -->
+    <!-- Alerte d'expiration d'abonnement avec Countdown Timer Bar -->
+@if($showExpirationWarning)
+    <div id="expirationAlert" class="expiration-alert animate-in" role="alert">
+        <!-- Barre de progression countdown -->
+        <div class="countdown-timer-bar" id="countdownBar"></div>
+        
+        <div class="expiration-content">
+            <div class="expiration-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="expiration-info">
+                <p id="expirationMessage">
+                    @if($daysRemaining > 0)
+                        Votre abonnement expire le <strong>{{ $expirationDate->format('d/m/Y') }}</strong>
+                    @else
+                        Votre abonnement a expiré le <strong>{{ $expirationDate->format('d/m/Y') }}</strong>
+                    @endif
+                </p>
+                
+                <!-- Section countdown avec compteurs -->
+                <div class="countdown-section" id="countdownSection">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">00</span>
+                        <div class="countdown-label">Jours</div>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">00</span>
+                        <div class="countdown-label">Heures</div>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <div class="countdown-label">Minutes</div>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <div class="countdown-label">Secondes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="expiration-action">
+                <a href="#" class="btn-expiration">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Renouveler
+                </a>
+            </div>
+        </div>
+        
+        <button type="button" class="expiration-close" onclick="hideExpirationAlert()">
+            <i class="bi bi-x"></i>
+        </button>
+    </div>
+@endif
+        <!-- Messages d'état -->
+        @if(session('success'))
+            <div class="alert alert-success animate-in" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        @if($error ?? false)
+            <div class="alert alert-danger animate-in" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ $error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        <!-- Projects Section -->
+        <div class="card-container animate-in">
+            <div class="card-header">
+                <h3>
+                    <i class="bi bi-folder"></i>
+                    Mes Projets Actifs
+                    <span class="badge bg-primary ms-2">{{ count($projects ?? []) }}</span>
+                </h3>
+                <button type="button" class="btn-primary-custom" data-bs-toggle="offcanvas" data-bs-target="#addProjectDrawer">
+                    <i class="bi bi-plus-lg"></i>
+                    Ajouter un projet
+                </button>
+            </div>
+
+            @if(isset($projects) && count($projects) > 0)
+                <!-- Projects Table -->
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Nom du Projet</th>
+                                <th>Lien Git</th>
+                                <th>Date d'Ajout</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($projects as $projet)
+                                @php
+                                    $nom_projet_clean = preg_replace('/[^a-zA-Z0-9_-]/', '_', $projet->nom_projet);
+                                    $project_url = "https://{$subdomain}.cokitana.ddnsfree.com/{$nom_projet_clean}";
+                                @endphp
+                                <tr>
+                                    <td data-label="Nom du Projet">
+                                        <div class="project-name">{{ $projet->nom_projet }}</div>
+                                    </td>
+                                    <td data-label="Lien Git">
+                                        @if($projet->lien_git)
+                                            <a href="{{ $projet->lien_git }}" target="_blank" class="git-link">
+                                                <i class="bi bi-github"></i>
+                                                Voir le dépôt
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+                                        @else
+                                            <span class="text-muted">
+                                                <i class="bi bi-dash-circle me-1"></i>
+                                                Non défini
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td data-label="Date d'Ajout">
+                                        <span class="date-badge">
+                                            <i class="bi bi-clock"></i>
+                                            {{ \Carbon\Carbon::parse($projet->created_at)->format('d/m/Y H:i') }}
+                                        </span>
+                                    </td>
+                                    <td data-label="Actions" class="text-center">
+                                        <a href="{{ $project_url }}" target="_blank" class="btn-access">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>
+                                            Accéder
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <!-- Empty State -->
+                <div class="empty-state">
+                    <div class="icon">
+                        <i class="bi bi-folder2-open"></i>
+                    </div>
+                    <h5>Aucun projet actif</h5>
+                    <p class="mb-4">Vous n'avez encore aucun projet associé à votre espace.</p>
+                    <button type="button" class="btn-primary-custom" data-bs-toggle="offcanvas" data-bs-target="#addProjectDrawer">
+                        <i class="bi bi-plus-lg"></i>
+                        Ajouter votre premier projet
+                    </button>
+                </div>
+            @endif
+        </div>
+    </main>
+
+    <!-- Footer principal -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-text">
+                    © {{ date('Y') }} - Plateforme de gestion de projets sécurisée
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Add Project Drawer -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="addProjectDrawer">
+        <div class="offcanvas-header">
+            <h5>
+                <i class="bi bi-folder-plus"></i>
+                Ajouter un Projet
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+        </div>
+
+        <div class="offcanvas-body">
+            <form method="POST" action="{{ route('dashboard.add_project.submit') }}" id="addProjectForm">
+                @csrf
+                <div class="info-box">
+                    <i class="bi bi-lightbulb-fill"></i>
+                    <div>
+                        <strong>Conseil :</strong> Sélectionnez un projet pour voir ses détails avant de l'ajouter à votre espace.
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="projet_id" class="form-label">
+                        <i class="bi bi-diagram-3"></i>
+                        Projet à ajouter
+                    </label>
+                    <select name="projet_id" id="projet_id" class="form-select" required>
+                        <option value="" disabled selected>Rechercher ou sélectionner un projet...</option>
+                        @if(isset($projets))
+                            @foreach($projets as $projet)
+                                <option value="{{ $projet->id }}"
+                                        data-git="{{ $projet->lien_git ?? 'Non défini' }}"
+                                        data-created="{{ $projet->created_at ? \Carbon\Carbon::parse($projet->created_at)->format('d/m/Y H:i') : 'Non défini' }}">
+                                    {{ $projet->nom_projet }}
+                                </option>
+                            @endforeach
+                        @endif
+                    </select>
+                </div>
+
+                <div id="projectInfo" class="project-details d-none">
+                    <h6>
+                        <i class="bi bi-info-circle"></i>
+                        Détails du projet sélectionné
+                    </h6>
+                    <div class="detail-item">
+                        <i class="bi bi-file-text detail-icon"></i>
+                        <div class="detail-content">
+                            <strong>Nom du projet</strong>
+                            <span id="detail-nom">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="bi bi-calendar-event detail-icon"></i>
+                        <div class="detail-content">
+                            <strong>Date de création</strong>
+                            <span id="detail-date">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="bi bi-github detail-icon"></i>
+                        <div class="detail-content">
+                            <strong>Lien Git</strong>
+                            <span id="detail-git">-</span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="offcanvas-footer">
+            <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="offcanvas">
+                    <i class="bi bi-x-lg"></i>
+                    Annuler
+                </button>
+                <button type="submit" form="addProjectForm" class="btn btn-primary btn-sm" id="submitBtn" disabled>
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const projectSelect = document.getElementById('projet_id');
+            const detailNom = document.getElementById('detail-nom');
+            const detailDate = document.getElementById('detail-date');
+            const detailGit = document.getElementById('detail-git');
+            const projectInfo = document.getElementById('projectInfo');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Initialize Choices.js with enhanced configuration
+            const choices = new Choices(projectSelect, {
+                searchEnabled: true,
+                searchPlaceholderValue: 'Rechercher un projet...',
+                itemSelectText: '',
+                noResultsText: 'Aucun résultat trouvé',
+                noChoicesText: 'Aucun choix disponible',
+                position: 'bottom',
+                shouldSort: false,
+                removeItemButton: false,
+                searchResultLimit: 10,
+                searchFields: ['label', 'value'],
+                fuseOptions: {
+                    threshold: 0.1,
+                    distance: 1000
+                }
+            });
+
+            // Handle selection change with enhanced UX
+            projectSelect.addEventListener('change', function (event) {
+                const selectedOption = this.options[this.selectedIndex];
+
+                if (this.value) {
+                    const projectName = selectedOption.text;
+                    const gitLink = selectedOption.dataset.git;
+                    const created = selectedOption.dataset.created;
+
+                    // Update project details with animation
+                    detailNom.textContent = projectName;
+                    detailDate.textContent = created;
+
+                    if (gitLink === 'Non défini') {
+                        detailGit.innerHTML = '<em class="text-muted"><i class="bi bi-dash-circle me-1"></i>Non défini</em>';
+                    } else {
+                        detailGit.innerHTML = `
+                            <a href="${gitLink}" target="_blank" class="text-decoration-none git-link">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>
+                                ${gitLink.length > 40 ? gitLink.substring(0, 40) + '...' : gitLink}
+                            </a>
+                        `;
+                    }
+
+                    // Show project info with animation
+                    projectInfo.classList.remove('d-none');
+                    projectInfo.classList.add('animate-in');
+                    
+                    // Enable submit button with dynamic text
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `
+                        <i class="bi bi-plus-circle"></i> 
+                        Ajouter "${projectName.length > 20 ? projectName.substring(0, 20) + '...' : projectName}"
+                    `;
+                } else {
+                    // Hide project info and reset button
+                    projectInfo.classList.add('d-none');
+                    projectInfo.classList.remove('animate-in');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = `<i class="bi bi-plus-circle"></i> Ajouter`;
+                }
+            });
+
+            // Enhanced form submission with loading states
+            document.getElementById('addProjectForm').addEventListener('submit', function (e) {
+                if (!projectSelect.value) {
+                    e.preventDefault();
+                    // Show custom alert
+                    showNotification('Veuillez sélectionner un projet.', 'warning');
+                    return;
+                }
+
+                const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+                const projectName = selectedOption.text;
+
+                if (!confirm(`Êtes-vous sûr de vouloir ajouter le projet "${projectName}" à votre espace ?\n\nCette action créera un nouvel environnement accessible depuis votre dashboard.`)) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2" role="status">
+                        <span class="visually-hidden">Chargement...</span>
+                    </span>
+                    Ajout en cours...
+                `;
+                submitBtn.disabled = true;
+
+                // Disable the cancel button during submission
+                document.querySelector('[data-bs-dismiss="offcanvas"]').disabled = true;
+            });
+
+            // Enhanced drawer reset on close
+            document.getElementById('addProjectDrawer').addEventListener('hidden.bs.offcanvas', function () {
+                // Reset form and choices
+                choices.removeActiveItems();
+                projectInfo.classList.add('d-none');
+                projectInfo.classList.remove('animate-in');
+                
+                // Reset buttons
+                submitBtn.innerHTML = '<i class="bi bi-plus-circle"></i> Ajouter';
+                submitBtn.disabled = true;
+                document.querySelector('[data-bs-dismiss="offcanvas"]').disabled = false;
+                
+                // Reset form validation states if any
+                projectSelect.classList.remove('is-invalid', 'is-valid');
+            });
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Escape key to close drawer
+                if (e.key === 'Escape' && document.querySelector('#addProjectDrawer').classList.contains('show')) {
+                    bootstrap.Offcanvas.getInstance(document.getElementById('addProjectDrawer')).hide();
+                }
+            });
+
+            // Custom notification function
+            function showNotification(message, type = 'info') {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show animate-in`;
+                alertDiv.innerHTML = `
+                    <i class="bi bi-${type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                // Insert at the top of main content
+                const mainContent = document.querySelector('main.container');
+                mainContent.insertBefore(alertDiv, mainContent.firstChild);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (alertDiv && alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 5000);
+            }
+
+            // Enhanced accessibility
+            projectSelect.setAttribute('aria-describedby', 'project-help');
+            
+            // Add focus management for better UX
+            document.getElementById('addProjectDrawer').addEventListener('shown.bs.offcanvas', function () {
+                // Focus on the select element when drawer opens
+                setTimeout(() => {
+                    projectSelect.focus();
+                }, 150);
+            });
+
+            // Auto-dismiss alerts after 8 seconds
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    if (bsAlert) {
+                        bsAlert.close();
+                    }
+                });
+            }, 8000);
+        });
+
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add loading states for external links
+        document.querySelectorAll('a[target="_blank"]').forEach(link => {
+            link.addEventListener('click', function() {
+                const icon = this.querySelector('i.bi-box-arrow-up-right');
+                if (icon) {
+                    icon.className = 'bi bi-hourglass-split';
+                    setTimeout(() => {
+                        icon.className = 'bi bi-box-arrow-up-right';
+                    }, 1000);
+                }
+
+            });
+
+
+// Toast Management
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all toasts
+            const toastElements = document.querySelectorAll('.toast');
+            toastElements.forEach(toastEl => {
+                const toast = new bootstrap.Toast(toastEl, {
+                    autohide: true,
+                    delay: 6000
+                });
+                
+                // Auto-hide after showing
+                setTimeout(() => {
+                    toast.hide();
+                }, 6000);
+            });
+
+            // Add toast entrance animation
+            toastElements.forEach(toast => {
+                toast.style.animation = 'slideInRight 0.4s ease-out';
+            });
+        });
+
+        });
+    </script>
+
+<!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1060;">
+        @if(session('success'))
+            <div class="toast show success-toast" role="alert">
+                <div class="toast-header">
+                    <div class="toast-icon success">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <strong class="me-auto">Succès</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">
+                    {{ session('success') }}
+                </div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="toast show error-toast" role="alert">
+                <div class="toast-header">
+                    <div class="toast-icon error">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                    </div>
+                    <strong class="me-auto">Erreur</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">
+                    {{ session('error') }}
+                </div>
+            </div>
+        @endif
+    </div>
+
+<script>
+// ===== COUNTDOWN TIMER BAR FUNCTIONALITY =====
+let countdownInterval;
+let expirationDate;
+
+function initializeExpirationAlert() {
+    @if($showExpirationWarning)
+        // Initialiser avec les données Laravel
+        const daysRemaining = {{ $daysRemaining }};
+        const expirationDateStr = '{{ $expirationDate->format('Y-m-d H:i:s') }}';
+        
+        expirationDate = new Date(expirationDateStr);
+        
+        // Calculer le pourcentage de la barre
+        const maxDays = 30;
+        const percentage = Math.max(0, (daysRemaining / maxDays) * 100);
+        document.getElementById('countdownBar').style.width = `${percentage}%`;
+        
+        // Ajouter la classe critique si moins de 3 jours
+        if (daysRemaining <= 3) {
+            document.getElementById('expirationAlert').classList.add('critical');
+        }
+        
+        // Ajouter la classe expired si expiré
+        if (daysRemaining <= 0) {
+            document.getElementById('expirationAlert').classList.add('expired');
+        }
+        
+        // Démarrer le countdown
+        startCountdown();
+    @endif
+}
+
+function startCountdown() {
+    // Arrêter le précédent interval s'il existe
+    if (countdownInterval) {
+        clearInterval(countdownInterval);
+    }
+    
+    // Mettre à jour immédiatement
+    updateCountdown();
+    
+    // Puis mettre à jour chaque seconde
+    countdownInterval = setInterval(updateCountdown, 1000);
+}
+
+function updateCountdown() {
+    const now = new Date().getTime();
+    const distance = expirationDate.getTime() - now;
+    
+    // Calculer le temps restant
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    
+    // Mettre à jour l'affichage
+    const daysElement = document.getElementById('days');
+    const hoursElement = document.getElementById('hours');
+    const minutesElement = document.getElementById('minutes');
+    const secondsElement = document.getElementById('seconds');
+    
+    if (daysElement) daysElement.textContent = String(Math.max(0, days)).padStart(2, '0');
+    if (hoursElement) hoursElement.textContent = String(Math.max(0, hours)).padStart(2, '0');
+    if (minutesElement) minutesElement.textContent = String(Math.max(0, minutes)).padStart(2, '0');
+    if (secondsElement) secondsElement.textContent = String(Math.max(0, seconds)).padStart(2, '0');
+    
+    // Mettre à jour la barre de progression
+    const maxDays = 30;
+    const daysRemaining = Math.max(0, days);
+    const percentage = Math.max(0, (daysRemaining / maxDays) * 100);
+    const countdownBar = document.getElementById('countdownBar');
+    if (countdownBar) {
+        countdownBar.style.width = `${percentage}%`;
+    }
+    
+    // Gérer les états critiques
+    const alertElement = document.getElementById('expirationAlert');
+    if (alertElement) {
+        // Ajouter la classe critique si moins de 3 jours
+        if (days <= 3 && days > 0) {
+            alertElement.classList.add('critical');
+        }
+        
+        // Gérer l'expiration
+        if (distance <= 0) {
+            alertElement.classList.add('expired');
+            
+            // Mettre à jour les textes pour l'état expiré
+            const titleElement = document.getElementById('expirationTitle');
+            const messageElement = document.getElementById('expirationMessage');
+            
+            if (titleElement) {
+                titleElement.innerHTML = '<strong>Abonnement expiré</strong>';
+            }
+            
+            if (messageElement) {
+                messageElement.innerHTML = 'Votre abonnement a expiré. Veuillez le renouveler pour continuer à utiliser nos services.';
+            }
+            
+            // Arrêter le countdown
+            clearInterval(countdownInterval);
+            
+            // Optionnel : déclencher une action d'expiration
+            handleExpiration();
+        }
+    }
+}
+
+function handleExpiration() {
+    // Actions à effectuer quand l'abonnement expire
+    console.log('Abonnement expiré !');
+    
+    // Vous pouvez ajouter ici des actions spécifiques :
+    // - Rediriger vers la page de renouvellement
+    // - Afficher une modal
+    // - Envoyer une requête au serveur
+    // - Désactiver certaines fonctionnalités
+    
+    // Exemple : redirection automatique après 5 secondes
+    setTimeout(() => {
+        // window.location.href = '/renew-subscription';
+    }, 5000);
+}
+
+function hideExpirationAlert() {
+    const alertElement = document.getElementById('expirationAlert');
+    if (alertElement) {
+        // Animation de fermeture
+        alertElement.style.opacity = '0';
+        alertElement.style.transform = 'translateY(-20px)';
+        
+        setTimeout(() => {
+            alertElement.style.display = 'none';
+        }, 300);
+        
+        // Arrêter le countdown
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+        
+        // NE PAS sauvegarder dans localStorage pour que l'alerte réapparaisse à chaque refresh
+        // localStorage.setItem('expirationAlertDismissed', 'true');
+        // localStorage.setItem('dismissedAt', new Date().getTime());
+    }
+}
+
+function showExpirationAlert() {
+    const alertElement = document.getElementById('expirationAlert');
+    if (alertElement) {
+        alertElement.style.display = 'block';
+        alertElement.style.opacity = '1';
+        alertElement.style.transform = 'translateY(0)';
+        
+        // Redémarrer le countdown
+        startCountdown();
+    }
+}
+
+// Vérifier si l'alerte doit être affichée (toujours afficher à chaque refresh)
+function checkDismissedAlert() {
+    // Ne plus vérifier le localStorage - l'alerte s'affichera toujours
+    // L'alerte sera visible à chaque refresh de page
+    const alertElement = document.getElementById('expirationAlert');
+    if (alertElement) {
+        // S'assurer que l'alerte est visible
+        alertElement.style.display = 'block';
+    }
+}
+
+// Fonction utilitaire pour formater le temps restant en texte
+function formatTimeRemaining(distance) {
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    
+    if (days > 0) {
+        return `${days} jour${days > 1 ? 's' : ''} et ${hours} heure${hours > 1 ? 's' : ''}`;
+    } else if (hours > 0) {
+        return `${hours} heure${hours > 1 ? 's' : ''} et ${minutes} minute${minutes > 1 ? 's' : ''}`;
+    } else if (minutes > 0) {
+        return `${minutes} minute${minutes > 1 ? 's' : ''}`;
+    } else {
+        return 'Moins d\'une minute';
+    }
+}
+
+// Animation d'entrée pour l'alerte
+function animateAlertEntry() {
+    const alertElement = document.getElementById('expirationAlert');
+    if (alertElement) {
+        alertElement.style.opacity = '0';
+        alertElement.style.transform = 'translateY(-20px)';
+        
+        setTimeout(() => {
+            alertElement.style.transition = 'all 0.3s ease-in-out';
+            alertElement.style.opacity = '1';
+            alertElement.style.transform = 'translateY(0)';
+        }, 100);
+    }
+}
+
+// Initialisation au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    // S'assurer que l'alerte est toujours visible à chaque refresh
+    checkDismissedAlert();
+    
+    // Initialiser le countdown
+    initializeExpirationAlert();
+    
+    // Animer l'entrée de l'alerte
+    animateAlertEntry();
+    
+    // Ajouter un listener pour la visibilité de la page
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            // Page cachée - arrêter le countdown pour économiser les ressources
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+        } else {
+            // Page visible - redémarrer le countdown
+            if (expirationDate) {
+                startCountdown();
+            }
+        }
+    });
+});
+
+// Nettoyage lors de la décharge de la page
+window.addEventListener('beforeunload', function() {
+    if (countdownInterval) {
+        clearInterval(countdownInterval);
+    }
+});
+
+// Optionnel : fonction pour tester le countdown avec une date personnalisée
+function testCountdown(testDate) {
+    if (testDate) {
+        expirationDate = new Date(testDate);
+        startCountdown();
+        console.log('Test du countdown avec la date:', testDate);
+    }
+}
+
+// Export des fonctions pour usage externe si nécessaire
+window.countdownTimer = {
+    start: startCountdown,
+    stop: () => clearInterval(countdownInterval),
+    hide: hideExpirationAlert,
+    show: showExpirationAlert,
+    test: testCountdown
+};
+</script>
+</body>
+</html>
+
